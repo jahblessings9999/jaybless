@@ -1,0 +1,42 @@
+Welcome Billion Express 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Christmas Magic 🎄</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    }
+    :root {
+      --red: #d42c2c;
+      --dark-red: #a51c1c;
+      --green: #1e7e34;
+      --gold: #f5c542;
+      --white: #fef9f0;
+      --snow: #f0f8ff;
+      --shadow: 0 8px 20px rgba(0,0,0,0.15);
+      --radius: 28px;
+      --bg: #fcf6ed;
+    }
+    body {
+      background: var(--bg);
+      color: #1e2a3a;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+      transition: background 0.3s;
+    }
+    body.dark {
+      --bg: #1a1e2c;
+      --white: #232838;
+      color: #eee;
+    }
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
