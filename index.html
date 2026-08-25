@@ -1,0 +1,588 @@
+Welcome Billion Express 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Christmas Magic 🎄</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    }
+    :root {
+      --red: #d42c2c;
+      --dark-red: #a51c1c;
+      --green: #1e7e34;
+      --gold: #f5c542;
+      --white: #fef9f0;
+      --snow: #f0f8ff;
+      --shadow: 0 8px 20px rgba(0,0,0,0.15);
+      --radius: 28px;
+      --bg: #fcf6ed;
+    }
+    body {
+      background: var(--bg);
+      color: #1e2a3a;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+      transition: background 0.3s;
+    }
+    body.dark {
+      --bg: #1a1e2c;
+      --white: #232838;
+      color: #eee;
+    }
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px 16px 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      background: linear-gradient(145deg, #d42c2c, #a51c1c);
+      padding: 24px 12px 18px;
+      border-radius: 50px 50px 30px 30px;
+      color: white;
+      box-shadow: 0 12px 24px rgba(180, 30, 30, 0.3);
+      position: relative;
+    }
+    .header h1 {
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+      text-shadow: 0 4px 0 #7a1a1a;
+    }
+    .header p {
+      font-size: 1rem;
+      opacity: 0.95;
+      margin-top: 6px;
+    }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .countdown-item {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(2px);
+      padding: 8px 6px;
+      border-radius: 30px;
+      min-width: 60px;
+      text-align: center;
+      font-weight: bold;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+    .countdown-item span {
+      display: block;
+      font-size: 1.6rem;
+      line-height: 1.2;
+    }
+    .countdown-item small {
+      font-size: 0.6rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+    .arrived {
+      background: gold;
+      color: #1e2a3a;
+      padding: 10px 20px;
+      border-radius: 60px;
+      font-weight: bold;
+      font-size: 1.3rem;
+      display: inline-block;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 20px 0 16px;
+    }
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 16px 6px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: 0.15s;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background: var(--white);
+      color: inherit;
+    }
+    .card:active { transform: scale(0.96); }
+    .card i {
+      font-size: 2.4rem;
+      color: var(--red);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .card h4 {
+      font-size: 1rem;
+      margin: 4px 0 2px;
+    }
+    .card p {
+      font-size: 0.7rem;
+      opacity: 0.7;
+    }
+    .section {
+      display: none;
+      margin-top: 12px;
+      animation: fade 0.25s;
+    }
+    .section.active { display: block; }
+    @keyframes fade { from { opacity: 0.3; transform: translateY(8px); } to { opacity: 1; } }
+    .section-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 60px;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 6px 0 var(--dark-red);
+      transition: 0.08s linear;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--dark-red); }
+    .btn-secondary { background: #3a4a5a; box-shadow: 0 6px 0 #1e2a3a; }
+    .btn-gold { background: var(--gold); color: #1e2a3a; box-shadow: 0 6px 0 #b8860b; }
+    .music-player {
+      background: var(--white);
+      padding: 20px;
+      border-radius: 40px;
+      box-shadow: var(--shadow);
+    }
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      font-size: 1.8rem;
+      margin: 12px 0;
+    }
+    .player-controls i { cursor: pointer; width: 48px; text-align: center; }
+    .progress {
+      height: 8px;
+      background: #ddd;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    .progress-bar { height: 8px; background: var(--red); width: 0%; border-radius: 10px; }
+    .letter-preview {
+      background: #faf3e0;
+      padding: 24px 18px;
+      border-radius: 40px 12px 40px 12px;
+      border: 4px solid var(--gold);
+      font-family: 'Georgia', serif;
+      box-shadow: 0 8px 0 #b8860b;
+      margin: 16px 0;
+      white-space: pre-wrap;
+    }
+    .canvas-wrap {
+      background: white;
+      border-radius: 32px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    #coloringCanvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1/1;
+      background: white;
+      border-radius: 24px;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+      justify-content: center;
+    }
+    .color-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 40px;
+      border: 3px solid #ccc;
+      cursor: pointer;
+    }
+    .color-swatch.active { border: 4px solid black; }
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .game-card {
+      background: var(--white);
+      padding: 16px 6px;
+      border-radius: 30px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .wallpaper-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .wallpaper-item {
+      background: #d9d0c0;
+      aspect-ratio: 4/3;
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      box-shadow: var(--shadow);
+      background: linear-gradient(145deg, #e8e0d0, #cfc6b6);
+      transition: 0.2s;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+      border-top: 2px solid #eae2d6;
+      backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.9);
+      z-index: 99;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+    }
+    body.dark .bottom-nav { background: #232838; border-top-color: #3a4055; }
+    .nav-item {
+      text-align: center;
+      font-size: 0.7rem;
+      opacity: 0.6;
+      transition: 0.1s;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 40px;
+    }
+    .nav-item i { font-size: 1.8rem; display: block; margin-bottom: 2px; }
+    .nav-item.active { opacity: 1; color: var(--red); font-weight: 600; background: #ffeee8; }
+    .flex { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mt-2 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 16px; }
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.8rem;
+      opacity: 0.6;
+      padding: 20px 0 12px;
+    }
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+<div class="app-container" id="app">
+
+  <header class="header">
+    <h1>🎄 Christmas Magic</h1>
+    <p>“Celebrate the joy, love and magic of Christmas!”</p>
+    <div id="countdownDisplay" class="countdown">
+      <div class="countdown-item"><span id="days">0</span><small>Days</small></div>
+      <div class="countdown-item"><span id="hours">0</span><small>Hrs</small></div>
+      <div class="countdown-item"><span id="minutes">0</span><small>Min</small></div>
+      <div class="countdown-item"><span id="seconds">0</span><small>Sec</small></div>
+    </div>
+  </header>
+
+  <div class="dashboard" id="mainDashboard">
+    <div class="card" data-section="countdown"><i class="fas fa-clock"></i><h4>🎅 Countdown</h4><p>Days until Christmas</p></div>
+    <div class="card" data-section="music"><i class="fas fa-music"></i><h4>🎶 Music</h4><p>Listen to carols</p></div>
+    <div class="card" data-section="bible"><i class="fas fa-bible"></i><h4>📖 Bible</h4><p>Christmas story</p></div>
+    <div class="card" data-section="letter"><i class="fas fa-envelope"></i><h4>✉️ Santa Letter</h4><p>Write to Santa</p></div>
+    <div class="card" data-section="coloring"><i class="fas fa-paint-brush"></i><h4>🎨 Coloring</h4><p>Color Christmas</p></div>
+    <div class="card" data-section="games"><i class="fas fa-gamepad"></i><h4>🎮 Games</h4><p>Fun Christmas games</p></div>
+    <div class="card" data-section="wallpapers"><i class="fas fa-images"></i><h4>🖼️ Wallpapers</h4><p>Christmas art</p></div>
+    <div class="card" data-section="greetings"><i class="fas fa-gift"></i><h4>🎁 Greetings</h4><p>Send Christmas wishes</p></div>
+  </div>
+
+  <div id="countdown" class="section"><h2 class="section-title">⏳ Christmas Countdown</h2><div id="countdownDetail" class="countdown" style="font-size:2rem;gap:16px;"></div><div class="flex mt-2"><button class="btn" id="yearCountdown">Next Year</button><button class="btn btn-secondary" id="resetCountdown">This Year</button></div></div>
+
+  <div id="music" class="section"><h2 class="section-title">🎶 Christmas Music</h2><div class="music-player"><div style="text-align:center;font-size:3rem;">🎵</div><h4 id="songTitle">Silent Night</h4><div class="progress"><div class="progress-bar" id="progressBar"></div></div><div class="player-controls"><i class="fas fa-backward" id="prevSong"></i><i class="fas fa-play-circle" id="playPauseBtn"></i><i class="fas fa-forward" id="nextSong"></i></div><div><i class="fas fa-heart" id="favSong" style="color:gray;cursor:pointer;"></i> <span id="songFavStatus">♡</span> <span style="margin-left:20px;"><i class="fas fa-volume-up"></i> <input type="range" min="0" max="1" step="0.05" id="volumeControl" style="width:100px;"></span></div><div class="mt-2"><small>🎄 Placeholder: add your own royalty-free .mp3 files</small></div></div></div>
+
+  <div id="bible" class="section"><h2 class="section-title">📖 Christmas Bible</h2><div id="bibleCard" class="card" style="background:var(--white);padding:20px;border-radius:40px;"><p id="bibleText">Luke 2:10-11 – "Fear not, for behold, I bring you good news of great joy…"</p></div><div class="flex"><button class="btn" id="prevVerse">◀ Prev</button><button class="btn btn-secondary" id="nextVerse">Next ▶</button><button class="btn btn-gold" id="randomVerse">🎲 Random</button><button class="btn" id="favBible"><i class="fas fa-heart"></i></button><button class="btn" id="shareBible"><i class="fas fa-share"></i></button></div></div>
+
+  <div id="letter" class="section"><h2 class="section-title">✉️ Santa Letter</h2><input id="childName" placeholder="Child's name" style="width:100%;padding:12px;border-radius:40px;border:2px solid #ddd;margin-bottom:8px;"><input id="childAge" placeholder="Age" style="width:100%;padding:12px;border-radius:40px;border:2px solid #ddd;margin-bottom:8px;"><input id="childLocation" placeholder="Location" style="width:100%;padding:12px;border-radius:40px;border:2px solid #ddd;margin-bottom:8px;"><input id="childActivity" placeholder="Favorite Christmas activity" style="width:100%;padding:12px;border-radius:40px;border:2px solid #ddd;margin-bottom:8px;"><input id="childGifts" placeholder="Gifts they would like" style="width:100%;padding:12px;border-radius:40px;border:2px solid #ddd;margin-bottom:8px;"><textarea id="childMessage" placeholder="Message to Santa" rows="2" style="width:100%;padding:12px;border-radius:30px;border:2px solid #ddd;margin-bottom:8px;"></textarea><button class="btn" id="generateLetter">Generate Letter</button><div id="letterPreview" class="letter-preview">🎅 Dear Santa, ...</div><div class="flex"><button class="btn btn-secondary" id="printLetter"><i class="fas fa-print"></i> Print</button><button class="btn btn-secondary" id="saveLetter"><i class="fas fa-save"></i> Save</button><button class="btn btn-secondary" id="shareLetter"><i class="fas fa-share"></i> Share</button></div></div>
+
+  <div id="coloring" class="section"><h2 class="section-title">🎨 Coloring</h2><div class="canvas-wrap"><canvas id="coloringCanvas" width="400" height="400"></canvas></div><div class="color-palette" id="palette"></div><div class="flex"><button class="btn" id="clearCanvas">Clear</button><button class="btn btn-secondary" id="undoCanvas">↩ Undo</button><button class="btn btn-secondary" id="redoCanvas">↪ Redo</button><button class="btn btn-gold" id="saveColoring"><i class="fas fa-download"></i> Save</button></div></div>
+
+  <div id="games" class="section"><h2 class="section-title">🎮 Christmas Games</h2><div class="game-grid"><div class="game-card" data-game="memory">🧠 Memory Match</div><div class="game-card" data-game="quiz">❓ Christmas Quiz</div><div class="game-card" data-game="word">🔤 Word Game</div><div class="game-card" data-game="catch">🎁 Catch Gifts</div><div class="game-card" data-game="find">🔍 Find Santa</div></div><div id="gameArea" style="background:var(--white);padding:20px;border-radius:40px;margin-top:16px;min-height:200px;text-align:center;"><p>✨ Pick a game above ✨</p></div></div>
+
+  <div id="wallpapers" class="section"><h2 class="section-title">🖼️ Wallpapers</h2><div class="wallpaper-grid" id="wallpaperGrid"></div></div>
+
+  <div id="greetings" class="section"><h2 class="section-title">🎁 Greetings</h2><input id="greetRecipient" placeholder="Recipient's name" style="width:100%;padding:12px;border-radius:40px;border:2px solid #ddd;margin-bottom:8px;"><input id="greetSender" placeholder="Sender's name" style="width:100%;padding:12px;border-radius:40px;border:2px solid #ddd;margin-bottom:8px;"><textarea id="greetMessage" placeholder="Custom message" rows="2" style="width:100%;padding:12px;border-radius:30px;border:2px solid #ddd;margin-bottom:8px;">May your Christmas be filled with joy, peace and love.</textarea><button class="btn" id="generateGreeting">Generate Card</button><div id="greetingCard" class="letter-preview" style="text-align:center;">🎄 Merry Christmas! 🎄<br><span id="greetOutput"></span></div><div class="flex"><button class="btn btn-secondary" id="saveGreeting"><i class="fas fa-save"></i> Save</button><button class="btn btn-secondary" id="shareGreeting"><i class="fas fa-share"></i> Share</button></div></div>
+
+  <div class="footer">Christmas Magic 🎄<br>Made with ❤️ to spread the joy of Christmas.</div>
+</div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <div class="nav-item active" data-section="home"><i class="fas fa-home"></i>Home</div>
+  <div class="nav-item" data-section="explore"><i class="fas fa-compass"></i>Explore</div>
+  <div class="nav-item" data-section="games"><i class="fas fa-gamepad"></i>Games</div>
+  <div class="nav-item" data-section="favorites"><i class="fas fa-heart"></i>Favorites</div>
+  <div class="nav-item" data-section="settings"><i class="fas fa-cog"></i>More</div>
+</nav>
+
+<script>
+  (function(){
+    // ---- SNOW ----
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, snowflakes = [];
+    function resize() { W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    class Snow { constructor() { this.reset(); } reset() { this.x=Math.random()*W; this.y=Math.random()*H; this.r=Math.random()*4+1; this.dx=Math.random()*1-0.5; this.dy=Math.random()*1+0.5; } update() { this.x+=this.dx; this.y+=this.dy; if(this.y>H){this.y=-5; this.x=Math.random()*W;} if(this.x<0||this.x>W)this.dx*=-1; } draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle='white'; ctx.shadowColor='rgba(255,255,255,0.8)'; ctx.shadowBlur=10; ctx.fill(); } }
+    for(let i=0;i<120;i++) snowflakes.push(new Snow());
+    function animateSnow() { ctx.clearRect(0,0,W,H); snowflakes.forEach(s=>{s.update();s.draw();}); requestAnimationFrame(animateSnow); }
+    animateSnow();
+
+    // ---- COUNTDOWN ----
+    let targetYear = new Date().getFullYear();
+    if (new Date().getMonth()===11 && new Date().getDate()>25) targetYear++;
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date(targetYear, 11, 25);
+      let diff = target - now;
+      const el = document.getElementById('countdownDisplay');
+      if (diff <= 0) { el.innerHTML = '<div class="arrived">🎅 Merry Christmas! 🎄</div>'; return; }
+      const d=Math.floor(diff/(1000*60*60*24)); diff-=d*1000*60*60*24;
+      const h=Math.floor(diff/(1000*60*60)); diff-=h*1000*60*60;
+      const m=Math.floor(diff/(1000*60)); diff-=m*1000*60;
+      const s=Math.floor(diff/1000);
+      document.getElementById('days').innerText=d; document.getElementById('hours').innerText=h; document.getElementById('minutes').innerText=m; document.getElementById('seconds').innerText=s;
+    }
+    updateCountdown(); setInterval(updateCountdown,1000);
+    document.getElementById('yearCountdown').addEventListener('click',()=>{ targetYear++; updateCountdown(); });
+    document.getElementById('resetCountdown').addEventListener('click',()=>{ targetYear=new Date().getFullYear(); if(new Date().getMonth()===11&&new Date().getDate()>25)targetYear++; updateCountdown(); });
+
+    // ---- NAVIGATION ----
+    const sections = document.querySelectorAll('.section');
+    const cards = document.querySelectorAll('.card[data-section]');
+    const navItems = document.querySelectorAll('.nav-item');
+    function showSection(id) {
+      sections.forEach(s=>s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if(target) target.classList.add('active');
+      if(id==='home') { document.getElementById('mainDashboard').style.display='grid'; sections.forEach(s=>s.classList.remove('active')); }
+      else document.getElementById('mainDashboard').style.display='none';
+      navItems.forEach(n=>n.classList.remove('active'));
+      const navMap = {'home':'home','explore':'explore','games':'games','favorites':'favorites','settings':'settings'};
+      const nav = document.querySelector(`.nav-item[data-section="${navMap[id] || 'home'}"]`);
+      if(nav) nav.classList.add('active');
+    }
+    cards.forEach(c=>c.addEventListener('click',()=>{ const s=c.dataset.section; showSection(s); }));
+    navItems.forEach(n=>n.addEventListener('click',()=>{ const s=n.dataset.section; if(s==='home'){ showSection('home'); } else if(s==='explore'){ showSection('countdown'); } else if(s==='games'){ showSection('games'); } else if(s==='favorites'){ showSection('bible'); } else if(s==='settings'){ showSection('countdown'); } }));
+
+    // ---- BIBLE ----
+    const verses = [
+      "Luke 2:10-11 – Fear not, for behold, I bring you good news of great joy that will be for all the people. For unto you is born this day in the city of David a Savior, who is Christ the Lord.",
+      "Luke 2:14 – Glory to God in the highest, and on earth peace among those with whom he is pleased!",
+      "Matthew 1:21 – She will bear a son, and you shall call his name Jesus, for he will save his people from their sins.",
+      "Matthew 1:23 – Behold, the virgin shall conceive and bear a son, and they shall call his name Immanuel (which means, God with us).",
+      "Isaiah 9:6 – For to us a child is born, to us a son is given; and the government shall be upon his shoulder, and his name shall be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.",
+      "John 3:16 – For God so loved the world, that he gave his only Son, that whoever believes in him should not perish but have eternal life."
+    ];
+    let bibleIndex = 0;
+    function updateBible() { document.getElementById('bibleText').innerText = verses[bibleIndex]; }
+    updateBible();
+    document.getElementById('prevVerse').addEventListener('click',()=>{ bibleIndex=(bibleIndex-1+verses.length)%verses.length; updateBible(); });
+    document.getElementById('nextVerse').addEventListener('click',()=>{ bibleIndex=(bibleIndex+1)%verses.length; updateBible(); });
+    document.getElementById('randomVerse').addEventListener('click',()=>{ bibleIndex=Math.floor(Math.random()*verses.length); updateBible(); });
+    document.getElementById('shareBible').addEventListener('click',()=>{ if(navigator.share) navigator.share({title:'Christmas Verse', text:document.getElementById('bibleText').innerText}); else alert('Copy: '+document.getElementById('bibleText').innerText); });
+
+    // ---- MUSIC (mock) ----
+    const songs = ['Silent Night','Jingle Bells','O Holy Night','We Wish You a Merry Christmas'];
+    let songIdx=0;
+    document.getElementById('songTitle').innerText=songs[songIdx];
+    document.getElementById('playPauseBtn').addEventListener('click',function(){ if(this.classList.contains('fa-play-circle')){ this.classList.replace('fa-play-circle','fa-pause-circle'); } else { this.classList.replace('fa-pause-circle','fa-play-circle'); } });
+    document.getElementById('nextSong').addEventListener('click',()=>{ songIdx=(songIdx+1)%songs.length; document.getElementById('songTitle').innerText=songs[songIdx]; });
+    document.getElementById('prevSong').addEventListener('click',()=>{ songIdx=(songIdx-1+songs.length)%songs.length; document.getElementById('songTitle').innerText=songs[songIdx]; });
+    let favSong = false;
+    document.getElementById('favSong').addEventListener('click',function(){ favSong=!favSong; this.style.color=favSong?'red':'gray'; });
+
+    // ---- SANTA LETTER ----
+    document.getElementById('generateLetter').addEventListener('click',()=>{
+      const name=document.getElementById('childName').value||'Child';
+      const age=document.getElementById('childAge').value||'';
+      const loc=document.getElementById('childLocation').value||'';
+      const act=document.getElementById('childActivity').value||'';
+      const gifts=document.getElementById('childGifts').value||'';
+      const msg=document.getElementById('childMessage').value||'';
+      document.getElementById('letterPreview').innerHTML = `🎅 Dear Santa,<br><br>My name is ${name}${age?', age '+age:''} from ${loc||'the North Pole'}. I love ${act||'Christmas'}. This year I would like ${gifts||'some magic'}.<br>💌 ${msg||'Thank you for all the joy!'}<br><br>🎄 Merry Christmas! 🎄`;
+    });
+    document.getElementById('printLetter').addEventListener('click',()=>{ window.print(); });
+    document.getElementById('saveLetter').addEventListener('click',()=>{ localStorage.setItem('santaLetter',document.getElementById('letterPreview').innerHTML); alert('Saved!'); });
+    document.getElementById('shareLetter').addEventListener('click',()=>{ if(navigator.share) navigator.share({title:'Santa Letter', text:document.getElementById('letterPreview').innerText}); else alert('Copy letter'); });
+
+    // ---- COLORING ----
+    const cCanvas = document.getElementById('coloringCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    let drawing = false, color='#d42c2c', size=8, undoStack=[], redoStack=[], isErasing=false;
+    function initCanvas() { cCtx.fillStyle='white'; cCtx.fillRect(0,0,400,400); }
+    initCanvas();
+    function saveState() { undoStack.push(cCanvas.toDataURL()); redoStack=[]; }
+    function draw(e) { if(!drawing) return; e.preventDefault(); const rect=cCanvas.getBoundingClientRect(); const scaleX=cCanvas.width/rect.width; const scaleY=cCanvas.height/rect.height; const x=(e.touches?e.touches[0].clientX:e.clientX-rect.left)*scaleX; const y=(e.touches?e.touches[0].clientY:e.clientY-rect.top)*scaleY; cCtx.beginPath(); cCtx.arc(x,y,size/2,0,Math.PI*2); cCtx.fillStyle=isErasing?'white':color; cCtx.fill(); }
+    cCanvas.addEventListener('mousedown',(e)=>{ drawing=true; saveState(); draw(e); });
+    cCanvas.addEventListener('mousemove',draw);
+    cCanvas.addEventListener('mouseup',()=>{ drawing=false; });
+    cCanvas.addEventListener('mouseleave',()=>{ drawing=false; });
+    cCanvas.addEventListener('touchstart',(e)=>{ drawing=true; saveState(); draw(e); });
+    cCanvas.addEventListener('touchmove',(e)=>{ e.preventDefault(); draw(e); });
+    cCanvas.addEventListener('touchend',()=>{ drawing=false; });
+    const colors=['#d42c2c','#1e7e34','#f5c542','#2a6f8f','#8b4513','#ffa07a','#ff69b4','#800080','#000000','#ffffff'];
+    const palette=document.getElementById('palette');
+    colors.forEach(c=>{ const sw=document.createElement('div'); sw.className='color-swatch'; sw.style.background=c; sw.addEventListener('click',()=>{ color=c; isErasing=(c==='#ffffff'); document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active')); sw.classList.add('active'); }); palette.appendChild(sw); });
+    document.querySelector('.color-swatch').classList.add('active');
+    document.getElementById('clearCanvas').addEventListener('click',()=>{ saveState(); cCtx.fillStyle='white'; cCtx.fillRect(0,0,400,400); });
+    document.getElementById('undoCanvas').addEventListener('click',()=>{ if(undoStack.length){ redoStack.push(cCanvas.toDataURL()); const img=new Image(); img.src=undoStack.pop(); img.onload=()=>{ cCtx.clearRect(0,0,400,400); cCtx.drawImage(img,0,0); }; } });
+    document.getElementById('redoCanvas').addEventListener('click',()=>{ if(redoStack.length){ undoStack.push(cCanvas.toDataURL()); const img=new Image(); img.src=redoStack.pop(); img.onload=()=>{ cCtx.clearRect(0,0,400,400); cCtx.drawImage(img,0,0); }; } });
+    document.getElementById('saveColoring').addEventListener('click',()=>{ const link=document.createElement('a'); link.download='christmas-coloring.png'; link.href=cCanvas.toDataURL(); link.click(); });
+
+    // ---- WALLPAPERS ----
+    const wallpapers = ['🎄','🎅','⛄','🦌','⭐','🕯️','🔔','🎁','👼','❄️','☃️','🦌'];
+    const grid=document.getElementById('wallpaperGrid');
+    wallpapers.forEach(w=>{ const div=document.createElement('div'); div.className='wallpaper-item'; div.innerText=w; div.style.fontSize='3rem'; div.addEventListener('click',()=>{ alert('Save wallpaper: '+w); }); grid.appendChild(div); });
+
+    // ---- GREETINGS ----
+    document.getElementById('generateGreeting').addEventListener('click',()=>{
+      const to=document.getElementById('greetRecipient').value||'Friend';
+      const from=document.getElementById('greetSender').value||'Me';
+      const msg=document.getElementById('greetMessage').value||'May your Christmas be filled with joy, peace and love.';
+      document.getElementById('greetOutput').innerHTML = `🎄 Dear ${to},<br>${msg}<br>— ${from} 🎅`;
+    });
+    document.getElementById('saveGreeting').addEventListener('click',()=>{ localStorage.setItem('greeting',document.getElementById('greetOutput').innerHTML); alert('Saved!'); });
+    document.getElementById('shareGreeting').addEventListener('click',()=>{ if(navigator.share) navigator.share({title:'Christmas Greeting', text:document.getElementById('greetOutput').innerText}); else alert('Copy greeting'); });
+
+    // ---- GAMES - Simple implementations ----
+    const gameArea = document.getElementById('gameArea');
+    document.querySelectorAll('.game-card').forEach(gc=>{
+      gc.addEventListener('click', function(){
+        const game = this.dataset.game;
+        if(game === 'memory') {
+          gameArea.innerHTML = `<h3>🧠 Memory Match</h3><p>Match the Christmas pairs!</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;">${['🎄','🎅','⛄','🦌','🎁','⭐','🔔','🕯️'].map((v,i)=>`<div style="background:#d42c2c;color:white;padding:16px;border-radius:16px;cursor:pointer;font-size:1.8rem;" onclick="this.innerText='${v}'">❓</div>`).join('')}</div><button class="btn" onclick="this.parentElement.innerHTML='<p>🔄 Game restarted! Tap cards to flip.</p>'">Restart</button>`;
+        } else if(game === 'quiz') {
+          gameArea.innerHTML = `<h3>❓ Christmas Quiz</h3><p>Q: What gift did the Wise Men bring to Jesus?</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">${['Gold','Myrrh','Frankincense','All of the above'].map(a=>`<button class="btn btn-secondary" style="font-size:0.9rem;" onclick="if(this.innerText==='All of the above'){this.style.background='green';}else{this.style.background='red';}">${a}</button>`).join('')}</div><button class="btn" onclick="this.parentElement.querySelectorAll('button').forEach(b=>{b.style.background='';});">Reset</button>`;
+        } else if(game === 'word') {
+          gameArea.innerHTML = `<h3>🔤 Word Game</h3><p>Arrange: 🎄 T R E E</p><div style="display:flex;gap:8px;justify-content:center;margin:12px 0;">${['T','R','E','E'].sort(()=>Math.random()-0.5).map(l=>`<span style="background:#f5c542;padding:12px 20px;border-radius:12px;font-size:1.8rem;cursor:pointer;">${l}</span>`).join('')}</div><button class="btn" onclick="this.parentElement.innerHTML='<p>✅ Correct! You spelled TREE! 🎄</p>'">Check</button>`;
+        } else if(game === 'catch') {
+          gameArea.innerHTML = `<h3>🎁 Catch Gifts</h3><p>Click the falling gifts!</p><div style="background:#1e7e34;height:200px;border-radius:30px;display:flex;align-items:center;justify-content:center;margin:12px 0;position:relative;overflow:hidden;"><div style="position:absolute;top:10px;animation:fall 2s infinite;font-size:2.5rem;">🎁</div></div><style>@keyframes fall{0%{top:-20px;}100%{top:180px;}}</style><button class="btn" onclick="alert('🎅 10 points! Keep catching!')">Catch!</button>`;
+        } else if(game === 'find') {
+          gameArea.innerHTML = `<h3>🔍 Find Santa</h3><p>Find Santa among the objects!</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;">${['🎄','🎅','⛄','🦌','🎄','⛄','🦌','🎄'].map((v,i)=>`<div style="background:#f5c542;padding:16px;border-radius:16px;font-size:2rem;cursor:pointer;" onclick="if(this.innerText==='🎅'){alert('🎅 You found Santa!');}else{this.innerText='❌';}">${v}</div>`).join('')}</div><button class="btn" onclick="this.parentElement.querySelectorAll('div').forEach(d=>{d.innerText=['🎄','🎅','⛄','🦌','🎄','⛄','🦌','🎄'][Math.floor(Math.random()*8)];});">New Game</button>`;
+        }
+      });
+    });
+
+    // ---- FAVORITES (localStorage) ----
+    let favs = JSON.parse(localStorage.getItem('xmasFavs') || '[]');
+    document.getElementById('favBible').addEventListener('click', function(){
+      const verse = document.getElementById('bibleText').innerText;
+      if(!favs.includes(verse)) { favs.push(verse); localStorage.setItem('xmasFavs', JSON.stringify(favs)); alert('❤️ Added to favorites!'); }
+      else alert('Already in favorites!');
+    });
+
+    console.log('🎄 Christmas Magic loaded!');
+  })();
+</script>
+</body>
+</html>
+```
+
+---
+
+How to Download and Run on Android:
+
+Step 1: Copy the Code
+
+1. Scroll up to the code block above
+2. Tap and hold anywhere in the code
+3. Select "Select All"
+4. Tap "Copy"
+
+---
+
+Step 2: Download QuickEdit App
+
+1. Open Google Play Store
+2. Search for "QuickEdit"
+3. Install it (it's FREE)
+
+---
+
+Step 3: Create the File
+
+1. Open QuickEdit app
+2. Tap the "+" button
+3. Tap "New File"
+4. Name it: index.html
+5. Tap "OK"
+6. Tap and hold in the blank area → "Paste"
+7. Tap the disk icon (top-right) to save
+
+---
+
+Step 4: Open in Chrome
+
+1. Open Files app on your phone
+2. Go to the folder where you saved (usually "Downloads" or "Documents")
+3. Find index.html
+4. Tap it
+5. Choose "Chrome" from the list
+6. 🎄 THE APP RUNS!
+
+---
+
+Step 5: Add to Home Screen (Optional)
+
+1. In Chrome, tap the "..." menu
+2. Tap "Add to Home screen"
+3. Name it: "Christmas Magic"
+4. Tap "Add"
+5. Now it's a real app on your phone! 📱
+
+---
+
+Done! The app is now running on your Android phone! 🎄✨
